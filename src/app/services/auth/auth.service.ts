@@ -3,12 +3,14 @@ import { inject, Injectable } from '@angular/core';
 import {
   AuthResponse,
   ChangePasswordPayload,
+  ChangeEmailPayload,
   ForgotPasswordPayload,
   ForgotPasswordResponse,
   ProfileResponse,
   RegisterPayload,
   ResetPasswordPayload,
   SignInPayload,
+  SendChangeEmailOTPPayload,
   UpdateProfilePayload,
   VerifyOTPPayload,
   VerifyRegistrationOTPPayload,
@@ -92,6 +94,26 @@ export class AuthService {
   changePassword(payload: ChangePasswordPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(
       `${environment.apiUrl}/auth/change-password`,
+      payload
+    );
+  }
+
+  /**
+   * Authenticated: Send an OTP to a new email address
+   */
+  sendChangeEmailOTP(payload: SendChangeEmailOTPPayload): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(
+      `${environment.apiUrl}/auth/send-change-email-otp`,
+      payload
+    );
+  }
+
+  /**
+   * Authenticated: Verify the OTP and change the user's email address
+   */
+  changeEmail(payload: ChangeEmailPayload): Observable<ProfileResponse> {
+    return this.http.post<ProfileResponse>(
+      `${environment.apiUrl}/auth/change-email`,
       payload
     );
   }

@@ -29,13 +29,23 @@ export class MyProfileComponent implements OnInit {
 
   userDetails: User | null = null;
   editMode = signal(false);
+  emailChangeForm = signal(false);
   isSubmitting = signal(false);
   isDeleting = signal(false);
+  isSendingEmailOTP = signal(false);
+  isChangingEmail = signal(false);
+  emailOtpSent = signal(false);
+  private requestedEmail: string | null = null;
   profileForm: FormGroup = this.fb.group({
     firstName: ['', [Validators.required, Validators.minLength(2)]],
     lastName: ['', [Validators.required, Validators.minLength(2)]],
     email: [{ value: '', disabled: true }, [Validators.required, Validators.email]],
     mobileNumber: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]]
+  });
+
+  emailChangeFormGroup: FormGroup = this.fb.group({
+    newEmail: ['', [Validators.required, Validators.email]],
+    otp: [{ value: '', disabled: true }, [Validators.required, Validators.pattern('^[0-9]{6}$')]]
   });
 
   deleteForm: FormGroup = this.fb.group({
@@ -60,6 +70,14 @@ export class MyProfileComponent implements OnInit {
 
   get deletePasswordControl(): AbstractControl {
     return this.deleteForm.get('password') as AbstractControl;
+  }
+
+  get newEmailControl(): AbstractControl {
+    return this.emailChangeFormGroup.get('newEmail') as AbstractControl;
+  }
+
+  get emailOtpControl(): AbstractControl {
+    return this.emailChangeFormGroup.get('otp') as AbstractControl;
   }
 
   get firstName(): string {
@@ -157,10 +175,146 @@ export class MyProfileComponent implements OnInit {
   }
 
   toggleEditMode(): void {
-    this.editMode.update(value => !value);
+    this.editMode.update(v => !v);
     if (this.editMode()) {
       this.patchForm();
     }
+  }
+  
+  toggleEmailChangeForm(): void {
+    if (this.isSendingEmailOTP() || this.isChangingEmail()) {
+      return;
+    }
+
+    if (this.emailChangeForm()) {
+      this.resetEmailChangeForm();
+      this.emailChangeForm.set(false);
+      return;
+    }
+
+    this.resetEmailChangeForm();
+    this.emailChangeForm.set(true);
+  }
+
+  private resetEmailChangeForm(): void {
+    this.emailChangeFormGroup.reset();
+    this.emailOtpControl.disable();
+    this.emailOtpSent.set(false);
+    this.requestedEmail = null;
+  }
+
+  onNewEmailInput(): void {
+    if (!this.emailOtpSent()) {
+      return;
+    }
+
+    const newEmail = String(this.newEmailControl.value || '').trim().toLowerCase();
+    if (this.requestedEmail && newEmail !== this.requestedEmail) {
+      this.emailOtpSent.set(false);
+      this.emailOtpControl.reset();
+      this.emailOtpControl.disable();
+      this.requestedEmail = null;
+    }
+  }
+
+  sendEmailChangeOTP(): void {
+    if (this.isSendingEmailOTP() || this.isChangingEmail()) {
+      return;
+    }
+
+    this.newEmailControl.markAsTouched();
+    this.newEmailControl.updateValueAndValidity();
+    if (this.newEmailControl.invalid) {
+      return;
+    }
+
+    const newEmail = String(this.newEmailControl.value).trim().toLowerCase();
+    if (newEmail === this.userDetails?.email?.trim().toLowerCase()) {
+      this.toastr.error('This is already your current email address.');
+      return;
+    }
+
+    this.newEmailControl.setValue(newEmail);
+    this.emailOtpSent.set(false);
+    this.requestedEmail = null;
+    this.emailOtpControl.reset();
+    this.emailOtpControl.disable();
+    this.isSendingEmailOTP.set(true);
+    this.authService.sendChangeEmailOTP({ newEmail }).subscribe({
+      next: (res) => {
+        this.isSendingEmailOTP.set(false);
+        if (res?.success) {
+          this.requestedEmail = newEmail;
+          this.emailOtpControl.enable();
+          this.emailOtpSent.set(true);
+          this.toastr.success(res.message || 'OTP sent to your new email address.');
+        } else {
+          this.toastr.error(res?.message || 'Unable to send email verification code.');
+        }
+      },
+      error: (err: any) => {
+        this.isSendingEmailOTP.set(false);
+        this.toastr.error(err?.error?.message || 'Unable to send email verification code.');
+      }
+    });
+  }
+
+  changeEmail(): void {
+    if (this.isChangingEmail()) {
+      return;
+    }
+
+    if (!this.emailOtpSent()) {
+      this.toastr.error('Please request an OTP before changing your email address.');
+      return;
+    }
+
+    const newEmail = String(this.newEmailControl.value || '').trim().toLowerCase();
+    if (!this.requestedEmail || newEmail !== this.requestedEmail) {
+      this.emailOtpSent.set(false);
+      this.emailOtpControl.reset();
+      this.emailOtpControl.disable();
+      this.requestedEmail = null;
+      this.toastr.error('The email address changed. Please request a new OTP.');
+      return;
+    }
+
+    if (this.emailChangeFormGroup.invalid) {
+      this.emailChangeFormGroup.markAllAsTouched();
+      return;
+    }
+
+    const { otp } = this.emailChangeFormGroup.getRawValue();
+    this.isChangingEmail.set(true);
+    this.authService.changeEmail({
+      newEmail,
+      otp: String(otp).trim()
+    }).subscribe({
+      next: (res) => {
+        this.isChangingEmail.set(false);
+        if (!res?.success || !res.data) {
+          this.toastr.error(res?.message || 'Unable to change email address.');
+          return;
+        }
+
+        if (res.token) {
+          this.sessionService.setCookie(Constants.token, res.token);
+        }
+        this.userDetails = {
+          ...this.userDetails,
+          ...res.data
+        } as User;
+        this.sessionService.setCurrentUser(this.userDetails);
+        this.patchForm();
+        this.resetEmailChangeForm();
+        this.emailChangeForm.set(false);
+        this.toastr.success(res.message || 'Email address changed successfully.');
+      },
+      error: (err: any) => {
+        this.isChangingEmail.set(false);
+        this.toastr.error(err?.error?.message || 'Unable to change email address.');
+      }
+    });
   }
 
   onInputChange(event: any, field: string): void {
@@ -175,10 +329,16 @@ export class MyProfileComponent implements OnInit {
       case 'mobileNumber':
         value = this.validationService.onlyNumbers(value);
         break;
+      case 'otp':
+        value = this.validationService.onlyNumbers(value).slice(0, 6);
+        break;
     }
 
     event.target.value = value;
-    this.profileForm.get(field)?.setValue(value, { emitEvent: false });
+    const control = field === 'otp'
+      ? this.emailChangeFormGroup.get('otp')
+      : this.profileForm.get(field);
+    control?.setValue(value, { emitEvent: false });
   }
 
   saveProfile(): void {

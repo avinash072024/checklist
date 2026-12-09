@@ -46,6 +46,14 @@ export interface ChangePasswordPayload {
     otp?: string;
 }
 
+export interface SendChangeEmailOTPPayload {
+    newEmail: string;
+}
+
+export interface ChangeEmailPayload extends SendChangeEmailOTPPayload {
+    otp: string;
+}
+
 export interface UpdateProfilePayload {
     firstName: string;
     lastName: string;
