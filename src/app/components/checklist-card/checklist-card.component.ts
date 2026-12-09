@@ -45,6 +45,12 @@ export class ChecklistCardComponent {
   @Input() showDelete: boolean = true;
 
   /**
+   * Whether to show the Public/Ptivate button.
+   * Parent decides based on ownership or list type.
+   */
+  @Input() showPublicOrPrivate: boolean = true;
+
+  /**
    * Whether to show the Share button.
    */
   @Input() showShare: boolean = false;
@@ -56,6 +62,8 @@ export class ChecklistCardComponent {
   @Output() deleteClicked = new EventEmitter<void>();
 
   @Output() shareClicked = new EventEmitter<void>();
+
+  @Output() statusClicked = new EventEmitter<void>();
 
   /**
    * Emitted when the user clicks the View button.

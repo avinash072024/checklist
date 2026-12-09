@@ -25,6 +25,7 @@
             <app-checklist-card [item]="item" variant="primary" icon="bi-globe2"
                 [createdByLabel]="listService.getNameOfListCreated(item?.createdBy)"
                 [showDelete]="listService.getNameOfListCreated(item?.createdBy) === 'You'"
+                [showPublicOrPrivate]="listService.getNameOfListCreated(item?.createdBy) === 'You'"
                 (deleteClicked)="openModal(item)" (viewClicked)="viewChecklist(item?._id)">
             </app-checklist-card>
         </div>
