@@ -8,7 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
 import { CapitalizeFirstDirective } from '../../directives/capitalize-first.directive';
 import { BackButtonComponent } from "../../components/back-button/back-button.component";
-import { Subscription } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import { NotFoundCardComponent } from '../../components/not-found-card/not-found-card.component';
 import { NgxSpinnerService } from 'ngx-spinner';
 declare var $: any;
@@ -34,6 +34,13 @@ export class ViewChecklistComponent implements OnInit, OnDestroy {
 
   isDownloading = false;
   isSubmitting = signal(false);
+  shareDetails: any;
+  users: any[] = [];
+  selectedUserIds: string[] = [];
+  isLoadingUsers = false;
+  shareUsersError: string | null = null;
+  isSavingShare = false;
+  currentUserId: string | null = null;
 
   listService = inject(ListService);
   socketService = inject(SocketService);
@@ -48,6 +55,10 @@ export class ViewChecklistComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.sessionService.currentUser$.pipe(take(1)).subscribe((user) => {
+      this.currentUserId = user?.id || user?.userId || null;
+    });
+
     this.getChecklistById(this.checkListId, true);
 
     // Listen to real-time events and update if this checklist or item was modified
@@ -268,6 +279,83 @@ export class ViewChecklistComponent implements OnInit, OnDestroy {
         this.toastr.error('Failed to download checklist');
       }
     });
+  }
+
+  openShareModal(): void {
+    this.shareDetails = this.checklistDetails;
+    this.selectedUserIds = (Array.isArray(this.checklistDetails?.sharedWith) ? this.checklistDetails.sharedWith : [])
+      .map((user: any) => this.getUserId(user))
+      .filter((userId: string | null): userId is string => !!userId);
+    this.users = [];
+    this.isLoadingUsers = true;
+    this.shareUsersError = null;
+    $('#shareChecklistModal').modal('show');
+
+    this.listService.getUserList().subscribe({
+      next: (res: any) => {
+        this.isLoadingUsers = false;
+        if (res?.success && Array.isArray(res.data)) {
+          this.users = res.data.filter((user: any) =>
+            user?.isVerified !== false && this.getUserId(user) !== this.currentUserId
+          );
+        } else {
+          const errorMessage = res?.message || 'Unable to load users.';
+          this.shareUsersError = errorMessage;
+          this.toastr.error(errorMessage);
+        }
+      },
+      error: (err: any) => {
+        this.isLoadingUsers = false;
+        const errorMessage = err?.error?.message || 'Unable to load users.';
+        this.shareUsersError = errorMessage;
+        this.toastr.error(errorMessage);
+      }
+    });
+  }
+
+  getUserId(user: any): string | null {
+    const userId = typeof user === 'string' ? user : user?._id || user?.id;
+    return userId ? userId.toString() : null;
+  }
+
+  onRecipientChange(event: Event, user: any): void {
+    const userId = this.getUserId(user);
+    if (!userId) return;
+
+    const checked = (event.target as HTMLInputElement).checked;
+    this.selectedUserIds = checked
+      ? [...new Set([...this.selectedUserIds, userId])]
+      : this.selectedUserIds.filter((selectedId) => selectedId !== userId);
+  }
+
+  saveSharing(): void {
+    const checklistId = this.shareDetails?._id;
+    if (!checklistId || this.isSavingShare) return;
+
+    this.isSavingShare = true;
+    this.listService.sharePrivateChecklist(checklistId, this.selectedUserIds).subscribe({
+      next: (res: any) => {
+        this.isSavingShare = false;
+        if (res?.success) {
+          this.closeShareModal();
+          this.toastr.success(res?.message || 'Checklist sharing updated successfully');
+          this.getChecklistById(this.checkListId, false);
+        } else {
+          this.toastr.error(res?.message || 'Unable to update checklist sharing.');
+        }
+      },
+      error: (err: any) => {
+        this.isSavingShare = false;
+        this.toastr.error(err?.error?.message || 'Unable to update checklist sharing.');
+      }
+    });
+  }
+
+  closeShareModal(): void {
+    this.shareDetails = null;
+    this.selectedUserIds = [];
+    this.shareUsersError = null;
+    $('#shareChecklistModal').modal('hide');
   }
 
   ngOnDestroy(): void {

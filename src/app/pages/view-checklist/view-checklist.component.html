@@ -254,7 +254,7 @@
             <div class="mt-4 d-flex justify-content-between align-items-center gap-2">
                 <app-back-button></app-back-button>
                 @if(checklistDetails?.isPrivate && listService.getNameOfListCreated(checklistDetails?.createdBy) === 'You') {
-                <button type="button" class="btn btn-link text-decoration-none">
+                <button type="button" class="btn btn-link text-decoration-none" (click)="openShareModal()">
                     <i class="bi bi-share me-1"></i> Share
                 </button>
                 }
@@ -263,9 +263,9 @@
                     title="Download PDF" [disabled]="isDownloading" (click)="downloadPdf()">
                     @if (isDownloading) {
                     <span class="spinner-border spinner-border-sm me-1" style="width: 1rem; height: 1rem;" role="status"
-                        aria-hidden="true"></span> Downloading...
+                        aria-hidden="true"></span> Saving...
                     } @else {
-                    <i class="bi bi-download"></i><span class="ms-1">Download</span>
+                    <i class="bi bi-download"></i><span class="ms-1">Save</span>
                     }
                 </button>
             </div>
@@ -275,6 +275,67 @@
             <app-not-found-card></app-not-found-card>
         </div>
         }
+    </div>
+</div>
+
+<!-- Share Checklist Modal -->
+<div class="modal fade" id="shareChecklistModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="shareChecklistModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5 fw-bold" id="shareChecklistModalLabel">
+                    Share {{shareDetails?.title}}
+                </h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                    (click)="closeShareModal()"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted">Select the verified users who can access this private checklist.</p>
+                @if (isLoadingUsers) {
+                <div class="text-center py-4">
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                    <span class="ms-2">Loading users...</span>
+                </div>
+                } @else if (shareUsersError) {
+                <p class="text-danger text-center py-3 mb-0">{{shareUsersError}}</p>
+                } @else if (users.length === 0) {
+                <p class="text-muted text-center py-3 mb-0">No other verified users are available.</p>
+                } @else {
+                <div class="list-group">
+                    @for (user of users; track getUserId(user)) {
+                    <label class="list-group-item d-flex align-items-center gap-3">
+                        <input class="form-check-input m-0" type="checkbox"
+                            [checked]="selectedUserIds.includes(getUserId(user) || '')"
+                            (change)="onRecipientChange($event, user)">
+                        <span class="flex-grow-1">
+                            <span class="d-block fw-medium">
+                                {{user?.fullname || ((user?.firstName || '') + ' ' + (user?.lastName || '')).trim() ||
+                                user?.name || 'User'}}
+                            </span>
+                            @if (user?.email) {
+                            <small class="text-muted">{{user.email}}</small>
+                            }
+                        </span>
+                    </label>
+                    }
+                </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal"
+                    (click)="closeShareModal()">Cancel</button>
+                <button type="button" class="btn btn-primary rounded-pill px-4"
+                    [disabled]="isLoadingUsers || !!shareUsersError || isSavingShare" (click)="saveSharing()">
+                    @if (isSavingShare) {
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Saving...
+                    } @else {
+                    Save sharing
+                    }
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
