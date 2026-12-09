@@ -59,16 +59,14 @@
         <div class="modal-content rounded-4 border-0 shadow-lg">
             <div class="modal-header">
                 <h1 class="modal-title fs-5 fw-bold" id="staticBackdropPublicPrivateLabel">
-                    Make {{deleteDetails?.isPrivate ? 'private to public' : 'public to private'}}
+                    Make {{!deleteDetails?.isPrivate ? 'private' : 'public'}}
                 </h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
                     [disabled]="isUpdatingPrivacy" (click)="closeModal()"></button>
             </div>
             <div class="modal-body py-4">
-                <p class="mb-2">Checklist Name: <strong class="text-body">{{deleteDetails?.title}}</strong></p>
-                <p class="mb-0">Are you sure you want to make this checklist
-                    <strong class="text-body">{{!deleteDetails?.isPrivate ? 'private' : 'public'}}</strong>?
-                </p>
+                Are you sure you want to make <strong class="text-body">{{deleteDetails?.title}}</strong> checklist
+                <strong class="text-body">{{!deleteDetails?.isPrivate ? 'private' : 'public'}}</strong>?
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal"

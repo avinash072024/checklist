@@ -11,7 +11,9 @@
         </div>
     </div> -->
 
-    <app-common-top-section [heading]="'All Checklists'" [subheading]="`Here's a quick overview of all active and completed checklists`" [checklistCount]="listItemsCount"></app-common-top-section>
+    <app-common-top-section [heading]="'All Checklists'"
+        [subheading]="`Here's a quick overview of all active and completed checklists`"
+        [checklistCount]="listItemsCount"></app-common-top-section>
 
     <!-- Search Section -->
     <app-search-box [(searchQuery)]="searchQuery" (search)="onSearch()" (clear)="getLists(true)"></app-search-box>
@@ -20,26 +22,21 @@
     <div class="row g-4">
         @for (item of listItems; track $index) {
         <div class="col-md-6 col-xl-4">
-            <app-checklist-card
-                [item]="item"
-                variant="primary"
-                icon="bi-globe2"
+            <app-checklist-card [item]="item" variant="primary" icon="bi-globe2"
                 [createdByLabel]="listService.getNameOfListCreated(item?.createdBy)"
                 [showDelete]="listService.getNameOfListCreated(item?.createdBy) === 'You'"
                 [showPublicOrPrivate]="listService.getNameOfListCreated(item?.createdBy) === 'You'"
-                (deleteClicked)="openModal(item, 'delete')"
-                (statusClicked)="openModal(item, 'status')"
+                (deleteClicked)="openModal(item, 'delete')" (statusClicked)="openModal(item, 'status')"
                 (viewClicked)="viewChecklist(item?._id)">
             </app-checklist-card>
         </div>
         }
 
-        @if (listItems.length <= 0) {
-        <div class="col-12 text-center py-5">
+        @if (listItems.length <= 0) { <div class="col-12 text-center py-5">
             <app-list-not-found-card></app-list-not-found-card>
-        </div>
-        }
     </div>
+    }
+</div>
 </div>
 
 <!-- Modal -->
@@ -53,7 +50,8 @@
                     (click)="closeModal()"></button>
             </div>
             <div class="modal-body py-4">
-                Are you sure you want to delete the <strong class="text-body">{{deleteDetails?.title}}</strong> checklist? This action cannot be undone.
+                Are you sure you want to delete the <strong class="text-body">{{deleteDetails?.title}}</strong>
+                checklist? This action cannot be undone.
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal"
@@ -69,28 +67,27 @@
 </div>
 
 <!-- Modal -->
-<div class="modal fade" id="staticBackdropPublicPrivate" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
-    aria-labelledby="staticBackdropPublicPrivateLabel" aria-hidden="true">
+<div class="modal fade" id="staticBackdropPublicPrivate" data-bs-backdrop="static" data-bs-keyboard="false"
+    tabindex="-1" aria-labelledby="staticBackdropPublicPrivateLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content rounded-4 border-0 shadow-lg">
             <div class="modal-header">
-                <h1 class="modal-title fs-5 fw-bold" id="staticBackdropPublicPrivateLabel">Make {{deleteDetails?.isPrivate ? 'private to public' : 'public to private'}}</h1>
+                <h1 class="modal-title fs-5 fw-bold" id="staticBackdropPublicPrivateLabel">Make
+                    {{!deleteDetails?.isPrivate ? 'private' : 'public'}}</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
-                    [disabled]="isUpdatingPrivacy"
-                    (click)="closeModal()"></button>
+                    [disabled]="isUpdatingPrivacy" (click)="closeModal()"></button>
             </div>
             <div class="modal-body py-4">
-                <p class="mb-2">Checklist Name: <strong class="text-body">{{deleteDetails?.title}}</strong></p>
-                <p class="mb-0">Are you sure you want to make this checklist <strong class="text-body">{{!deleteDetails?.isPrivate ? 'private' : 'public'}}</strong>?</p>
+                Are you sure you want to make <strong class="text-body">{{deleteDetails?.title}}</strong> checklist
+                <strong class="text-body">{{!deleteDetails?.isPrivate ? 'private' : 'public'}}</strong>?
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal"
-                    [disabled]="isUpdatingPrivacy"
-                    (click)="closeModal()">
+                    [disabled]="isUpdatingPrivacy" (click)="closeModal()">
                     <i class="bi bi-x-lg position-relative top-1px"></i> No
                 </button>
-                <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm"
-                    [disabled]="isUpdatingPrivacy" (click)="updateChecklistPrivacy()">
+                <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm" [disabled]="isUpdatingPrivacy"
+                    (click)="updateChecklistPrivacy()">
                     @if (isUpdatingPrivacy) {
                     <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
                     Updating...

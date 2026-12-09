@@ -253,9 +253,11 @@
 
             <div class="mt-4 d-flex justify-content-between align-items-center gap-2">
                 <app-back-button></app-back-button>
-                <!-- <button type="button" class="btn btn-link text-decoration-none" (click)="downloadPdf()">
-                    <i class="bi bi-download me-1"></i> Download
-                </button> -->
+                @if(checklistDetails?.isPrivate && listService.getNameOfListCreated(checklistDetails?.createdBy) === 'You') {
+                <button type="button" class="btn btn-link text-decoration-none">
+                    <i class="bi bi-share me-1"></i> Share
+                </button>
+                }
                 <button type="button"
                     class="btn btn-link text-decoration-none"
                     title="Download PDF" [disabled]="isDownloading" (click)="downloadPdf()">
