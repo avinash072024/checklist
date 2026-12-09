@@ -128,16 +128,22 @@ export class PrivateListsComponent implements OnInit, OnDestroy {
     this.router.navigateByUrl(`/lists/view-checklist/${checklistId}`);
   }
 
-  openModal(data: any): void {
+  openModal(data: any, action: string): void {
     if (data) {
       this.deleteDetails = data;
-      $('#staticBackdrop').modal('show');
+      console.log('this.deleteDetails: ', this.deleteDetails)
+      if(action === 'delete') {
+        $('#staticBackdrop').modal('show');
+      } else {
+        $('#staticBackdropPublicPrivate').modal('show');
+      }
     }
   }
 
   closeModal(): void {
     this.deleteDetails = null;
     $('#staticBackdrop').modal('hide');
+    $('#staticBackdropPublicPrivate').modal('hide');
   }
 
   openShareModal(item: any): void {
