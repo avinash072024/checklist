@@ -34,7 +34,7 @@ export class MyProfileComponent implements OnInit {
   profileForm: FormGroup = this.fb.group({
     firstName: ['', [Validators.required, Validators.minLength(2)]],
     lastName: ['', [Validators.required, Validators.minLength(2)]],
-    email: ['', [Validators.required, Validators.email]],
+    email: [{ value: '', disabled: true }, [Validators.required, Validators.email]],
     mobileNumber: ['', [Validators.required, Validators.pattern('^[0-9]{10}$')]]
   });
 
@@ -187,11 +187,12 @@ export class MyProfileComponent implements OnInit {
       return;
     }
 
+    const formValue = this.profileForm.getRawValue();
     const payload: UpdateProfilePayload = {
-      firstName: this.profileForm.value.firstName,
-      lastName: this.profileForm.value.lastName,
-      email: this.profileForm.value.email,
-      mobileNumber: Number(this.profileForm.value.mobileNumber)
+      firstName: formValue.firstName,
+      lastName: formValue.lastName,
+      email: formValue.email,
+      mobileNumber: Number(formValue.mobileNumber)
     };
 
     this.isSubmitting.set(true);
