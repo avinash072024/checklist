@@ -235,25 +235,6 @@
 
     <div class="row g-4 mt-4">
         <div class="col-12">
-            <div class="d-none card rounded-4 overflow-hidden shadow animate-fade-up delay-2">
-                <div class="card-header fs-5 cursor-pointer" data-bs-toggle="collapse" data-bs-target="#collapseOne"
-                    aria-expanded="true" aria-controls="collapseOne">
-                    Danger Zone
-                </div>
-                <div id="collapseOne" class="card-body accordion-collapse collapse show"
-                    data-bs-parent="#accordionExample">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div class="me-4">
-                            <h4 class="mb-1">Delete an account</h4>
-                            <p class="mb-0 text-muted">Permanently delete your account and all associated data.</p>
-                        </div>
-                        <button type="button" class="btn btn-danger px-4 rounded-3" (click)="openModal()">
-                            Delete
-                        </button>
-                    </div>
-                </div>
-            </div>
-
             <div class="accordion" id="accordionExample">
                 <div class="accordion-item rounded-4 overflow-hidden shadow animate-fade-up delay-2">
                     <h2 class="accordion-header">
@@ -263,7 +244,7 @@
                             Danger Zone
                         </button>
                     </h2>
-                    <div id="collapseOne" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                    <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#accordionExample">
                         <div class="accordion-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div class="me-4">
