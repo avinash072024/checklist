@@ -76,6 +76,7 @@
             <div class="modal-header">
                 <h1 class="modal-title fs-5 fw-bold" id="staticBackdropPublicPrivateLabel">Make {{deleteDetails?.isPrivate ? 'private to public' : 'public to private'}}</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                    [disabled]="isUpdatingPrivacy"
                     (click)="closeModal()"></button>
             </div>
             <div class="modal-body py-4">
@@ -84,11 +85,18 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal"
+                    [disabled]="isUpdatingPrivacy"
                     (click)="closeModal()">
                     <i class="bi bi-x-lg position-relative top-1px"></i> No
                 </button>
-                <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <button type="button" class="btn btn-primary rounded-pill px-4 shadow-sm"
+                    [disabled]="isUpdatingPrivacy" (click)="updateChecklistPrivacy()">
+                    @if (isUpdatingPrivacy) {
+                    <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Updating...
+                    } @else {
                     <i class="bi bi-check-lg"></i> Yes
+                    }
                 </button>
             </div>
         </div>

@@ -22,6 +22,7 @@ export class ListsComponent implements OnInit, OnDestroy {
 
   listItems: any[] = [];
   deleteDetails: any;
+  isUpdatingPrivacy = false;
   searchQuery: string = '';
 
   listService = inject(ListService);
@@ -102,6 +103,30 @@ export class ListsComponent implements OnInit, OnDestroy {
       },
       error: (err: any) => {
         this.toastr.error(err?.error?.message || 'Failed to delete checklist.');
+      }
+    });
+  }
+
+  updateChecklistPrivacy(): void {
+    const checklist = this.deleteDetails;
+    if (!checklist?._id || this.isUpdatingPrivacy) return;
+
+    const isPrivate = !checklist.isPrivate;
+    this.isUpdatingPrivacy = true;
+    this.listService.updateChecklistPrivacy(checklist._id, isPrivate).subscribe({
+      next: (res: any) => {
+        this.isUpdatingPrivacy = false;
+        if (res?.success) {
+          this.closeModal();
+          this.toastr.success(res?.message || `Checklist is now ${isPrivate ? 'private' : 'public'}.`);
+          this.getLists(false);
+        } else {
+          this.toastr.error(res?.message || 'Unable to update checklist privacy.');
+        }
+      },
+      error: (err: any) => {
+        this.isUpdatingPrivacy = false;
+        this.toastr.error(err?.error?.message || 'Unable to update checklist privacy.');
       }
     });
   }

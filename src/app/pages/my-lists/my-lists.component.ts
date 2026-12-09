@@ -23,6 +23,7 @@ export class MyListsComponent implements OnInit, OnDestroy {
   listItems: any[] = [];
   listItemsCount!: number;
   deleteDetails: any;
+  isUpdatingPrivacy = false;
   searchQuery: string = '';
 
   listService = inject(ListService);
@@ -99,20 +100,45 @@ export class MyListsComponent implements OnInit, OnDestroy {
     });
   }
 
+  updateChecklistPrivacy(): void {
+    const checklist = this.deleteDetails;
+    if (!checklist?._id || this.isUpdatingPrivacy) return;
+
+    const isPrivate = !checklist.isPrivate;
+    this.isUpdatingPrivacy = true;
+    this.listService.updateChecklistPrivacy(checklist._id, isPrivate).subscribe({
+      next: (res: any) => {
+        this.isUpdatingPrivacy = false;
+        if (res?.success) {
+          this.closeModal();
+          this.toastr.success(res?.message || `Checklist is now ${isPrivate ? 'private' : 'public'}.`);
+          this.getLists(false);
+        } else {
+          this.toastr.error(res?.message || 'Unable to update checklist privacy.');
+        }
+      },
+      error: (err: any) => {
+        this.isUpdatingPrivacy = false;
+        this.toastr.error(err?.error?.message || 'Unable to update checklist privacy.');
+      }
+    });
+  }
+
   viewChecklist(checklistId: string): void {
     this.router.navigateByUrl(`/lists/view-checklist/${checklistId}`);
   }
 
-  openModal(data: any): void {
+  openModal(data: any, action: 'delete' | 'status' = 'delete'): void {
     if (data) {
       this.deleteDetails = data;
-      $('#staticBackdrop').modal('show');
+      $(`#${action === 'delete' ? 'staticBackdrop' : 'staticBackdropPublicPrivate'}`).modal('show');
     }
   }
 
   closeModal(): void {
     this.deleteDetails = null;
     $('#staticBackdrop').modal('hide');
+    $('#staticBackdropPublicPrivate').modal('hide');
   }
 
   ngOnDestroy(): void {

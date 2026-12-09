@@ -109,6 +109,13 @@ export class ListService {
     );
   }
 
+  updateChecklistPrivacy(checklistId: string, isPrivate: boolean): Observable<any> {
+    return this.http.patch<any>(
+      `${environment.apiUrl}/checklists/${checklistId}/privacy`,
+      { isPrivate }
+    );
+  }
+
   getDashboardStats(): Observable<any> {
     return this.http.get<any>(
       `${environment.apiUrl}/checklists/dashboard-stats`
